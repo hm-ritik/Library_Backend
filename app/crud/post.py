@@ -1,34 +1,36 @@
-from sqlalchemy.orm import session 
+from sqlalchemy.orm import Session 
 from app.models.post import Post
 from app.schemas.design import PostCreate
 
-def Create_book(db:session  , post:PostCreate ):
-    new_post=Post(
-       id=post.id,
-       name=post.name
+def Create_book(db:Session , post:PostCreate):
+    new_post = Post(
+        name=post.name,
+        dept=post.dept,
+        count=post.count
     )
     db.add(new_post)
     db.commit()
     db.refresh(new_post)
     return new_post
 
-def Get_book(db:session , p_id:int):
+def Get_book(db:Session , p_id:int):
     return db.query(Post).filter(Post.id==p_id).first()
 
-def Update_info(db:session , p_id=int, post=PostCreate):
-    exixting_book=db.query(Post).filter(post.id==p_id).first()
+def Update_info(db:Session , p_id:int, post:PostCreate):
+    existing_book = db.query(Post).filter(Post.id == p_id).first()
 
-    if  not exixting_book:
+    if not existing_book:
         return None
     
-    exixting_book.id=post.id
-    exixting_book.name=post.name
+    existing_book.name = post.name
+    existing_book.dept = post.dept
+    existing_book.count = post.count
 
     db.commit()
-    db.refresh(exixting_book)
-    return exixting_book
+    db.refresh(existing_book)
+    return existing_book
 
-def Delete_book(db:session , p_id:int):
+def Delete_book(db:Session , p_id:int):
     d_book=db.query(Post).filter(Post.id==p_id).first()
 
     if not d_book:
